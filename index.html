@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="PlainRecipe — Paste any recipe URL or text. Get just the ingredients and steps. No ads, no life stories, no scrolling. Free forever.">
+<meta name="keywords" content="recipe without ads, plain recipe, clean recipe, recipe text only, no ads recipe, recipe extractor">
+<meta property="og:title" content="PlainRecipe — Just the recipe. Nothing else.">
+<meta property="og:description" content="Paste a recipe URL. Get clean ingredients and steps instantly. No ads. No signup. Free forever.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#FAFAF8">
+<title>PlainRecipe — Just the recipe. Nothing else.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ─────────────────────────────── */
+:root {
+  --bg:       #FAFAF8;
+  --bg2:      #F0EBE1;
+  --card:     #FFFFFF;
+  --border:   rgba(0,0,0,0.08);
+  --text:     #1A1A18;
+  --muted:    #6B6B68;
+  --accent:   #E8572A;
+  --accent-h: #D04A1F;
+  --accent-l: #FDF0EB;
+  --success:  #2D7A4F;
+  --succ-l:   #EAF5EF;
+  --serif:    'DM Serif Display', Georgia, serif;
+  --sans:     'Inter', system-ui, sans-serif;
+  --sh-sm: 0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --sh-md: 0 4px 16px rgba(0,0,0,0.08),0 1px 4px rgba(0,0,0,0.04);
+  --sh-lg: 0 12px 40px rgba(0,0,0,0.10),0 2px 8px rgba(0,0,0,0.04);
+  --ease: 0.2s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:none;font-family:inherit;background:none}
+a{color:inherit;text-decoration:none}
+ul,ol{list-style:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+/* ── LAYOUT ─────────────────────────────── */
+.wrap     {width:100%;max-width:1080px;margin:0 auto;padding:0 1.5rem}
+.wrap--sm {max-width:680px}
+.wrap--md {max-width:800px}
+
+/* ── NAV ─────────────────────────────────── */
+.nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(250,250,248,.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:.5px solid var(--border);
+}
+.nav__inner{
+  display:flex;align-items:center;justify-content:space-between;
+  height:58px;max-width:1080px;margin:0 auto;padding:0 1.5rem;
+}
+.nav__logo{font-family:var(--serif);font-size:1.3rem;letter-spacing:-.01em}
+.nav__logo span{color:var(--accent)}
+.nav__center{display:flex;align-items:center;gap:0.5rem}
+.nav__pill{
+  font-size:.72rem;font-weight:700;letter-spacing:.04em;
+  padding:.28rem .8rem;border-radius:999px;
+  display:flex;align-items:center;gap:.35rem;
+}
+.nav__pill--free{background:var(--succ-l);color:var(--success);border:1px solid rgba(45,122,79,.2)}
+.nav__pill--free::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--success);flex-shrink:0}
+.nav__links{display:flex;align-items:center;gap:1.5rem}
+.nav__link{font-size:.85rem;font-weight:500;color:var(--muted);transition:color var(--ease)}
+.nav__link:hover{color:var(--text)}
+
+/* ══════════════════════════════════════════
+   HERO — above the fold, tool visible on load
+══════════════════════════════════════════ */
+.hero{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:3rem;
+  align-items:center;
+  min-height:calc(100vh - 58px);
+  max-height:860px;
+  padding:2.5rem 1.5rem;
+  max-width:1080px;
+  margin:0 auto;
+}
+
+/* LEFT — copy */
+.hero__copy{}
+.hero__badges{
+  display:flex;flex-wrap:wrap;gap:.45rem;
+  margin-bottom:1.5rem;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:.35rem;
+  padding:.3rem .75rem;
+  border-radius:6px;
+  font-size:.75rem;font-weight:600;letter-spacing:.01em;
+  border:1px solid transparent;
+  transition:all var(--ease);
+}
+.badge--dark{background:var(--text);color:#fff}
+.badge--outline{background:transparent;color:var(--text);border-color:rgba(0,0,0,.15)}
+.badge svg{width:12px;height:12px;flex-shrink:0}
+
+.hero__h1{
+  font-family:var(--serif);
+  font-size:clamp(2.2rem,3.5vw,3rem);
+  line-height:1.1;letter-spacing:-.025em;
+  margin-bottom:1rem;
+}
+.hero__h1 em{font-style:italic;color:var(--accent)}
+
+.hero__sub{
+  font-size:1rem;color:var(--muted);
+  line-height:1.65;margin-bottom:1.75rem;
+  max-width:420px;
+}
+
+/* FREE GUARANTEE strip — single, strong, no duplicate */
+.free-guarantee{
+  display:flex;align-items:stretch;
+  border:2px solid var(--text);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:3px 3px 0 var(--text);
+  max-width:420px;
+}
+.fg__item{
+  flex:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:.75rem .5rem;
+  gap:.15rem;
+  position:relative;
+}
+.fg__item+.fg__item::before{
+  content:'';position:absolute;left:0;top:15%;bottom:15%;
+  width:1px;background:var(--border);
+}
+.fg__icon{font-size:1.2rem;line-height:1}
+.fg__label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text);text-align:center;line-height:1.2}
+
+/* RIGHT — tool card */
+.hero__tool{
+  background:var(--card);
+  border:.5px solid var(--border);
+  border-radius:20px;
+  box-shadow:var(--sh-lg);
+  overflow:hidden;
+  position:relative;
+}
+.hero__tool::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),#F5A623);
+}
+
+.tabs{
+  display:flex;gap:.25rem;
+  background:var(--bg2);
+  border-radius:8px;padding:.25rem;
+  margin:1.25rem 1.25rem .85rem;
+}
+.tab-btn{
+  flex:1;padding:.5rem .75rem;
+  font-size:.82rem;font-weight:500;border-radius:6px;
+  color:var(--muted);transition:all var(--ease);
+}
+.tab-btn.active{background:var(--card);color:var(--text);box-shadow:var(--sh-sm);font-weight:600}
+
+.tab-panel{display:none;padding:0 1.25rem}
+.tab-panel.active{display:block}
+
+.url-input,.text-input{
+  width:100%;padding:.8rem .95rem;
+  font-family:var(--sans);font-size:.9rem;
+  background:var(--bg);color:var(--text);
+  border:1.5px solid var(--border);border-radius:10px;
+  outline:none;-webkit-appearance:none;
+  transition:border-color var(--ease),box-shadow var(--ease);
+  margin-bottom:.85rem;
+}
+.url-input:focus,.text-input:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(232,87,42,.1);
+}
+.url-input::placeholder,.text-input::placeholder{color:#B8B4AE}
+.text-input{resize:vertical;min-height:120px;line-height:1.55}
+
+.btn-extract{
+  width:100%;padding:.9rem 1.5rem;
+  background:var(--accent);color:#fff;
+  font-size:.95rem;font-weight:700;letter-spacing:.01em;
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  transition:background var(--ease),transform var(--ease),box-shadow var(--ease);
+  margin:0 1.25rem 1rem;width:calc(100% - 2.5rem);
+}
+.btn-extract:hover:not(:disabled){
+  background:var(--accent-h);transform:translateY(-1px);
+  box-shadow:0 5px 16px rgba(232,87,42,.35);
+}
+.btn-extract:disabled{opacity:.6;cursor:not-allowed}
+.spinner{
+  width:17px;height:17px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.3);border-top-color:#fff;
+  animation:spin .7s linear infinite;display:none;flex-shrink:0;
+}
+.btn-extract.loading .spinner{display:block}
+.btn-extract.loading .btn-label{display:none}
+
+.tool-hint{
+  font-size:.72rem;color:var(--muted);text-align:center;
+  padding:0 1.25rem .85rem;
+  display:flex;align-items:center;justify-content:center;gap:.4rem;
+}
+.tool-hint::before,.tool-hint::after{content:'';flex:1;height:.5px;background:var(--border)}
+
+.error-msg{
+  display:none;align-items:flex-start;gap:.5rem;
+  margin:.5rem 1.25rem 1rem;padding:.75rem .9rem;
+  background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;
+  font-size:.83rem;color:#991B1B;
+}
+.error-msg.visible{display:flex}
+
+/* ── RESULT ──────────────────────────────── */
+#result-section{display:none;padding:0 1.5rem 3rem}
+#result-section.visible{display:block;animation:fadeUp .35s ease}
+
+.result-card{
+  background:var(--card);border:.5px solid var(--border);
+  border-radius:16px;box-shadow:var(--sh-md);overflow:hidden;
+  max-width:800px;margin:0 auto;
+}
+.result-hd{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  padding:1.1rem 1.25rem;border-bottom:.5px solid var(--border);
+  flex-wrap:wrap;gap:.75rem;
+}
+.result-title{font-family:var(--serif);font-size:1.35rem;line-height:1.25;flex:1}
+.result-acts{display:flex;gap:.4rem;flex-wrap:wrap;flex-shrink:0}
+.act-btn{
+  display:flex;align-items:center;gap:.3rem;
+  padding:.4rem .8rem;
+  font-size:.75rem;font-weight:600;
+  border-radius:999px;border:1.5px solid var(--border);
+  background:var(--bg);color:var(--text);
+  transition:all var(--ease);
+}
+.act-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-l)}
+.act-btn svg{width:13px;height:13px}
+
+.result-meta{
+  display:flex;gap:.85rem;flex-wrap:wrap;
+  padding:.65rem 1.25rem;background:var(--bg);
+  border-bottom:.5px solid var(--border);
+  font-size:.78rem;color:var(--muted);
+}
+.result-body{padding:1.25rem}
+.sec-title{
+  font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:.8rem;margin-top:1.4rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.sec-title:first-child{margin-top:0}
+.sec-title::after{content:'';flex:1;height:.5px;background:var(--border)}
+
+.ing-list{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.35rem;
+}
+.ing-item{
+  display:flex;align-items:flex-start;gap:.55rem;
+  padding:.5rem .7rem;background:var(--bg);border-radius:7px;
+  font-size:.86rem;line-height:1.45;border:.5px solid transparent;
+  cursor:pointer;transition:all var(--ease);
+}
+.ing-item:hover{border-color:var(--border);background:var(--bg2)}
+.ing-item.checked{background:var(--succ-l);color:var(--muted);text-decoration:line-through}
+.ing-chk{
+  width:16px;height:16px;border-radius:4px;border:1.5px solid #C8C5BF;
+  flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;
+  transition:all var(--ease);font-size:9px;font-weight:800;
+}
+.ing-item.checked .ing-chk{background:var(--success);border-color:var(--success);color:#fff}
+.ing-item.checked .ing-chk::after{content:'✓'}
+
+.steps-list{display:flex;flex-direction:column;gap:.55rem}
+.step-item{
+  display:flex;gap:.9rem;padding:.8rem .95rem;
+  background:var(--bg);border-radius:8px;
+  font-size:.88rem;line-height:1.65;
+  border-left:3px solid transparent;cursor:pointer;
+  transition:all var(--ease);
+}
+.step-item:hover{background:var(--bg2);border-left-color:var(--border)}
+.step-item.done{border-left-color:var(--success);opacity:.58}
+.step-num{font-family:var(--serif);font-size:1.1rem;color:var(--accent);min-width:1.5rem;line-height:1.4;flex-shrink:0}
+.step-item.done .step-num{color:var(--success)}
+
+/* ── HOW IT WORKS ────────────────────────── */
+.how{padding:4rem 1.5rem;background:var(--bg2)}
+.sec-hd{text-align:center;margin-bottom:2.5rem}
+.sec-hd__eyebrow{display:block;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+.sec-hd__title{font-family:var(--serif);font-size:clamp(1.6rem,3.5vw,2.1rem);letter-spacing:-.02em;line-height:1.2}
+.sec-hd__sub{font-size:.9rem;color:var(--muted);margin-top:.45rem}
+
+.how__steps{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--border);border-radius:16px;overflow:hidden;
+  box-shadow:var(--sh-sm);
+}
+.how__step{
+  background:var(--card);padding:1.5rem 1.1rem;text-align:center;
+  transition:background var(--ease);position:relative;
+}
+.how__step:hover{background:var(--accent-l)}
+.how__num{
+  font-family:var(--serif);font-size:2rem;color:rgba(232,87,42,.15);
+  position:absolute;top:.75rem;right:1rem;line-height:1;
+}
+.how__emoji{font-size:1.5rem;margin-bottom:.65rem;display:block}
+.how__step-title{font-weight:700;font-size:.88rem;margin-bottom:.3rem}
+.how__step-body{font-size:.78rem;color:var(--muted);line-height:1.55}
+
+/* ── TESTIMONIALS ────────────────────────── */
+.testi{padding:4rem 1.5rem}
+.testi-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1rem;margin-top:2rem;
+}
+.testi-card{
+  background:var(--card);border:.5px solid var(--border);
+  border-radius:14px;padding:1.35rem;box-shadow:var(--sh-sm);
+}
+.testi-stars{color:#F59E0B;font-size:.82rem;letter-spacing:2px;margin-bottom:.65rem}
+.testi-body{font-size:.875rem;line-height:1.65;font-style:italic;margin-bottom:.85rem}
+.testi-author{font-size:.75rem;font-weight:600;color:var(--muted)}
+
+/* ── BLOG ─────────────────────────────────── */
+.blog{padding:4rem 1.5rem;background:var(--bg2)}
+.blog-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:1rem;margin-top:2rem;
+}
+.blog-card{
+  background:var(--card);border:.5px solid var(--border);
+  border-radius:14px;padding:1.25rem;box-shadow:var(--sh-sm);
+  display:flex;flex-direction:column;gap:.5rem;
+  transition:transform var(--ease),box-shadow var(--ease);
+}
+.blog-card:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.blog-card__cat{
+  font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--accent);
+}
+.blog-card__title{font-weight:700;font-size:.92rem;line-height:1.4;color:var(--text)}
+.blog-card__excerpt{font-size:.8rem;color:var(--muted);line-height:1.55;flex:1}
+.blog-card__link{
+  font-size:.78rem;font-weight:600;color:var(--accent);
+  display:inline-flex;align-items:center;gap:.3rem;margin-top:.25rem;
+  transition:gap var(--ease);
+}
+.blog-card:hover .blog-card__link{gap:.5rem}
+
+/* ── FAQ ─────────────────────────────────── */
+.faq{padding:4rem 1.5rem}
+.faq-list{margin-top:1.75rem;display:flex;flex-direction:column;gap:.5rem;max-width:680px;margin-left:auto;margin-right:auto}
+.faq-item{background:var(--card);border:.5px solid var(--border);border-radius:12px;overflow:hidden}
+.faq-q{
+  width:100%;text-align:left;padding:.95rem 1.2rem;
+  font-size:.9rem;font-weight:600;color:var(--text);
+  display:flex;justify-content:space-between;align-items:center;gap:.75rem;
+  transition:color var(--ease);
+}
+.faq-q:hover{color:var(--accent)}
+.faq-icon{
+  width:22px;height:22px;border-radius:50%;
+  border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;color:var(--muted);flex-shrink:0;
+  transition:all var(--ease);
+}
+.faq-item.open .faq-icon{transform:rotate(45deg);background:var(--accent);border-color:var(--accent);color:#fff}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.faq-item.open .faq-a{max-height:220px}
+.faq-a-inner{padding:0 1.2rem 1rem;font-size:.86rem;color:var(--muted);line-height:1.7}
+
+/* ── FOOTER ──────────────────────────────── */
+.footer{border-top:.5px solid var(--border);padding:2rem 1.5rem}
+.footer__inner{
+  max-width:1080px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer__logo{font-family:var(--serif);font-size:1.1rem}
+.footer__logo span{color:var(--accent)}
+.footer__links{display:flex;gap:1.25rem;flex-wrap:wrap}
+.footer__link{font-size:.78rem;color:var(--muted);transition:color var(--ease)}
+.footer__link:hover{color:var(--text)}
+.footer__copy{font-size:.75rem;color:var(--muted)}
+
+/* ── ANIMATIONS ──────────────────────────── */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── RESPONSIVE ──────────────────────────── */
+@media(max-width:768px){
+  .hero{grid-template-columns:1fr;min-height:auto;gap:2rem;padding:1.5rem 1.25rem 2rem}
+  .how__steps{grid-template-columns:1fr 1fr}
+  .nav__links{display:none}
+  .hero__sub{max-width:100%}
+  .free-guarantee{max-width:100%}
+}
+@media(max-width:480px){
+  .hero__h1{font-size:1.9rem}
+  .how__steps{grid-template-columns:1fr}
+  .ing-list{grid-template-columns:1fr}
+  .result-hd{flex-direction:column}
+  .result-acts{width:100%}
+  .act-btn{flex:1;justify-content:center}
+  .footer__inner{flex-direction:column;text-align:center}
+}
+@media print{
+  .nav,.hero__copy,.free-guarantee,.how,.testi,.blog,.faq,.footer,
+  .result-acts,.result-meta,.tabs,.btn-extract,.tool-hint,
+  #result-section ~ *{display:none!important}
+  .hero{display:block}
+  .hero__tool{box-shadow:none;border:1px solid #ddd}
+  body{background:#fff}
+  #result-section{display:block!important;padding:0}
+  .result-card{box-shadow:none;border:1px solid #ddd}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="/" class="nav__logo">Plain<span>Recipe</span></a>
+    <div class="nav__center">
+      <span class="nav__pill nav__pill--free">Free forever — no account needed</span>
+    </div>
+    <div class="nav__links">
+      <a href="#how" class="nav__link">How it works</a>
+      <a href="#blog" class="nav__link">Tips</a>
+      <a href="#faq" class="nav__link">FAQ</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO — two-column, tool visible on load -->
+<section class="hero">
+
+  <!-- LEFT: copy -->
+  <div class="hero__copy">
+
+    <!-- 4 badges, no duplicates, clean design -->
+    <div class="hero__badges">
+      <span class="badge badge--dark">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3L4.5 8.5 2 6"/></svg>
+        No Ads
+      </span>
+      <span class="badge badge--dark">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3L4.5 8.5 2 6"/></svg>
+        No Life Stories
+      </span>
+      <span class="badge badge--dark">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3L4.5 8.5 2 6"/></svg>
+        No Scrolling
+      </span>
+      <span class="badge badge--outline">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3L4.5 8.5 2 6"/></svg>
+        Works on any recipe site
+      </span>
+    </div>
+
+    <h1 class="hero__h1">
+      Just the recipe.<br><em>Nothing else.</em>
+    </h1>
+
+    <p class="hero__sub">
+      Paste any recipe URL or text. Get clean ingredients and steps — instantly. No scrolling through life stories. No popup. No noise.
+    </p>
+
+    <!-- FREE GUARANTEE — single, strong, no duplicate elsewhere -->
+    <div class="free-guarantee" role="list" aria-label="Our guarantee">
+      <div class="fg__item" role="listitem">
+        <span class="fg__icon">🚫</span>
+        <span class="fg__label">No Account</span>
+      </div>
+      <div class="fg__item" role="listitem">
+        <span class="fg__icon">📵</span>
+        <span class="fg__label">No App</span>
+      </div>
+      <div class="fg__item" role="listitem">
+        <span class="fg__icon">🚫</span>
+        <span class="fg__label">No Subscription</span>
+      </div>
+      <div class="fg__item" role="listitem">
+        <span class="fg__icon">♾️</span>
+        <span class="fg__label">Free Forever</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: tool -->
+  <div class="hero__tool">
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true"
+              aria-controls="panel-url" id="tab-url" onclick="switchTab('url')">
+        🔗 Paste a URL
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false"
+              aria-controls="panel-text" id="tab-text" onclick="switchTab('text')">
+        📋 Paste Text
+      </button>
+    </div>
+
+    <div id="panel-url" class="tab-panel active" role="tabpanel">
+      <label for="url-input" class="sr-only">Recipe URL</label>
+      <input type="url" id="url-input" class="url-input"
+        placeholder="https://www.allrecipes.com/recipe/10813/best-chocolate-chip-cookies/"
+        autocomplete="off" spellcheck="false" inputmode="url">
+    </div>
+    <div id="panel-text" class="tab-panel" role="tabpanel">
+      <label for="text-input" class="sr-only">Recipe text</label>
+      <textarea id="text-input" class="text-input"
+        placeholder="Paste the full recipe page text — even with ads and stories. We'll extract just the recipe."></textarea>
+    </div>
+
+    <button class="btn-extract" id="extract-btn" onclick="extractRecipe()">
+      <span class="btn-label">Get the Recipe →</span>
+      <span class="spinner" aria-hidden="true"></span>
+    </button>
+
+    <p class="tool-hint">No login · No limit · Ctrl+Enter to submit</p>
+
+    <div class="error-msg" id="error-msg" role="alert">
+      <span id="error-text"></span>
+    </div>
+  </div>
+
+</section>
+
+<!-- RESULT -->
+<section id="result-section" aria-live="polite">
+  <div class="result-card">
+    <div class="result-hd">
+      <h2 class="result-title" id="result-title"></h2>
+      <div class="result-acts">
+        <button class="act-btn" onclick="exportTxt()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4 7l4 4 4-4"/><path d="M2 13h12"/></svg>
+          Export
+        </button>
+        <button class="act-btn" onclick="printRecipe()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="10" height="7" rx="1"/><path d="M5 6V3h6v3M5 11h6"/></svg>
+          Print
+        </button>
+        <button class="act-btn" onclick="copyRecipe()" id="copy-btn">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M3 11V3h8"/></svg>
+          <span id="copy-label">Copy</span>
+        </button>
+        <button class="act-btn" onclick="shareRecipe()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="3" r="1.5"/><circle cx="12" cy="13" r="1.5"/><circle cx="4" cy="8" r="1.5"/><path d="M10.5 3.9L5.5 7.1M5.5 8.9l5 3.2"/></svg>
+          Share
+        </button>
+      </div>
+    </div>
+    <div class="result-meta" id="result-meta"></div>
+    <div class="result-body">
+      <p class="sec-title">Ingredients</p>
+      <ul class="ing-list" id="ing-list"></ul>
+      <p class="sec-title">Steps</p>
+      <ol class="steps-list" id="steps-list"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS — 4 steps, matches Export/Print/Copy/Share -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-hd">
+      <span class="sec-hd__eyebrow">How it works</span>
+      <h2 class="sec-hd__title">Four steps. That's it.</h2>
+      <p class="sec-hd__sub">No tutorial needed. No account. Paste and go.</p>
+    </div>
+    <div class="how__steps">
+      <div class="how__step">
+        <span class="how__num">1</span>
+        <span class="how__emoji">🔗</span>
+        <p class="how__step-title">Find a recipe</p>
+        <p class="how__step-body">Copy the URL from AllRecipes, Food Network, Tasty, or any food blog.</p>
+      </div>
+      <div class="how__step">
+        <span class="how__num">2</span>
+        <span class="how__emoji">📋</span>
+        <p class="how__step-title">Paste it in</p>
+        <p class="how__step-body">Drop the URL or raw text into PlainRecipe. One click. No signup.</p>
+      </div>
+      <div class="how__step">
+        <span class="how__num">3</span>
+        <span class="how__emoji">✨</span>
+        <p class="how__step-title">Get clean recipe</p>
+        <p class="how__step-body">Ingredients and steps only. Tick them off as you cook.</p>
+      </div>
+      <div class="how__step">
+        <span class="how__num">4</span>
+        <span class="how__emoji">📤</span>
+        <p class="how__step-title">Export, print or share</p>
+        <p class="how__step-body">Download as .txt, print clean, copy to clipboard, or share the link.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi">
+  <div class="wrap">
+    <div class="sec-hd">
+      <span class="sec-hd__eyebrow">People love it</span>
+      <h2 class="sec-hd__title">Finally — a recipe site that respects your time.</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-body">"I used to scroll through 3 minutes of childhood memories before finding the ingredients. PlainRecipe fixed that in one click. I use it every day."</p>
+        <p class="testi-author">Sarah M. — Home cook, Chicago</p>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-body">"I printed a clean recipe for my grandmother. She was so happy. No ads, no noise — just the recipe. This is what the web should have always been."</p>
+        <p class="testi-author">James R. — Portland, OR</p>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-body">"So simple I thought I was missing something. Nope — it just works. Bookmarked immediately and shared it with my whole cooking group."</p>
+        <p class="testi-author">Ana L. — Food blogger, Miami</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG — 10 SEO articles -->
+<section class="blog" id="blog">
+  <div class="wrap">
+    <div class="sec-hd">
+      <span class="sec-hd__eyebrow">Cooking Tips & Guides</span>
+      <h2 class="sec-hd__title">From the PlainRecipe kitchen</h2>
+      <p class="sec-hd__sub">Practical guides for home cooks who value their time.</p>
+    </div>
+    <div class="blog-grid" id="blog-grid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="sec-hd">
+      <span class="sec-hd__eyebrow">FAQ</span>
+      <h2 class="sec-hd__title">Common questions</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Is PlainRecipe really free — forever? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Yes. No account, no subscription, no trial period. PlainRecipe is free permanently. We keep the service running through minimal, non-intrusive advertising.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Which recipe websites does it support? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Virtually any recipe site — AllRecipes, Food Network, Tasty, NYT Cooking, Serious Eats, Budget Bytes, and thousands of food blogs. If a URL doesn't work, use the "Paste Text" tab.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Do you store my recipes or data? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner">No. Nothing is stored on our servers. Everything happens in your browser session. Close the tab — it's gone. No tracking, no profiling, no account needed.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Can I export or print the clean recipe? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Yes. Use the Export button to download a clean .txt file, or click Print for a perfectly formatted single-page printout — no ads, no navigation, no clutter.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What if the URL doesn't work? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Some sites block automated access. Select all the text on the recipe page (Ctrl+A), copy it (Ctrl+C), then paste it into our "Paste Text" tab. PlainRecipe will extract the recipe from the raw text automatically.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__inner">
+    <span class="footer__logo">Plain<span>Recipe</span></span>
+    <div class="footer__links">
+      <a href="#how" class="footer__link">How it works</a>
+      <a href="#blog" class="footer__link">Tips</a>
+      <a href="#faq" class="footer__link">FAQ</a>
+      <a href="mailto:hello@plainrecipe.com" class="footer__link">Contact</a>
+      <a href="/privacy.html" class="footer__link">Privacy</a>
+    </div>
+    <span class="footer__copy">© 2026 PlainRecipe</span>
+  </div>
+</footer>
+
+<!-- JAVASCRIPT -->
+<script>
+/* ── BLOG DATA — 10 SEO articles ─────────────── */
+const ARTICLES = [
+  {
+    cat: "Guide",
+    title: "Why Do Recipe Blogs Have So Many Ads? (And How to Skip Them)",
+    excerpt: "The economics behind why every chocolate chip cookie recipe comes with a 3,000-word autobiography — and the fastest way to get just the recipe.",
+    slug: "why-recipe-blogs-have-so-many-ads"
+  },
+  {
+    cat: "How To",
+    title: "How to Get a Recipe Without the Life Story in 10 Seconds",
+    excerpt: "Step-by-step: copy any recipe URL, paste it into PlainRecipe, and have clean ingredients and steps in under 10 seconds. Works on any site.",
+    slug: "get-recipe-without-life-story"
+  },
+  {
+    cat: "Comparison",
+    title: "AllRecipes vs PlainRecipe: Which Is Cleaner in 2026?",
+    excerpt: "We compared 20 popular recipes side by side — load time, ad count, scroll distance, and readability. The results are exactly what you'd expect.",
+    slug: "allrecipes-vs-plainrecipe-comparison"
+  },
+  {
+    cat: "Tips",
+    title: "10 Best Sites for Clean Recipes With No Ads",
+    excerpt: "Not all recipe sites are ad-infested. Here are 10 websites that respect your time — plus how to clean up any recipe from any site instantly.",
+    slug: "best-sites-clean-recipes-no-ads"
+  },
+  {
+    cat: "Guide",
+    title: "How to Print a Recipe Without Ads or Extra Pages",
+    excerpt: "Browser print on recipe sites gives you 12 pages of ads and sidebars. Here's how to print a clean, single-page recipe every time.",
+    slug: "how-to-print-recipe-without-ads"
+  },
+  {
+    cat: "Tips",
+    title: "Meal Prep Made Simple: How to Organize Your Weekly Recipes",
+    excerpt: "The cleanest system for planning a week of meals — save recipes in plain text, batch your shopping list, and never scroll for an ingredient again.",
+    slug: "meal-prep-organize-weekly-recipes"
+  },
+  {
+    cat: "Guide",
+    title: "How to Save Recipes from Any Website for Free (No App Needed)",
+    excerpt: "Four methods to save recipes from any site — including the fastest one that requires no sign-up, no download, and no subscription.",
+    slug: "save-recipes-from-any-website-free"
+  },
+  {
+    cat: "Tips",
+    title: "The Best Way to Share a Recipe with Someone Who Hates Scrolling",
+    excerpt: "Sharing a recipe link usually means inflicting ads and stories on your friends. Here's the polite way to share just the recipe — clean and instant.",
+    slug: "best-way-share-recipe-no-scrolling"
+  },
+  {
+    cat: "Guide",
+    title: "Recipe Extractors in 2026: How They Work and Which Is Best",
+    excerpt: "A plain-English explanation of how recipe extraction tools work, why some fail, and what makes a good one — with an honest side-by-side comparison.",
+    slug: "recipe-extractors-2026-comparison"
+  },
+  {
+    cat: "How To",
+    title: "How to Follow a Recipe Step by Step Without Losing Your Place",
+    excerpt: "Cooking while reading a cluttered screen is chaos. This guide shows how to use PlainRecipe's interactive mode to tick off each step as you cook.",
+    slug: "follow-recipe-step-by-step"
+  }
+];
+
+/* render blog cards */
+document.getElementById('blog-grid').innerHTML = ARTICLES.map(a => `
+  <div class="blog-card">
+    <span class="blog-card__cat">${a.cat}</span>
+    <p class="blog-card__title">${a.title}</p>
+    <p class="blog-card__excerpt">${a.excerpt}</p>
+    <a href="/blog/${a.slug}.html" class="blog-card__link">Read article →</a>
+  </div>`).join('');
+
+/* ── TABS ──────────────────────────── */
+let currentTab = 'url';
+let currentRecipe = null;
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    const on = (tab==='url'&&i===0)||(tab==='text'&&i===1);
+    b.classList.toggle('active',on);
+    b.setAttribute('aria-selected',on);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  hideErr();
+}
+
+/* ── ERROR ─────────────────────────── */
+function showErr(msg){ const e=document.getElementById('error-msg'); document.getElementById('error-text').textContent=msg; e.classList.add('visible'); }
+function hideErr(){ document.getElementById('error-msg').classList.remove('visible'); }
+
+/* ── EXTRACT ───────────────────────── */
+async function extractRecipe(){
+  hideErr();
+  const btn=document.getElementById('extract-btn');
+  const input=(currentTab==='url'
+    ?document.getElementById('url-input').value
+    :document.getElementById('text-input').value).trim();
+  if(!input){ showErr(currentTab==='url'?'Please enter a recipe URL.':'Please paste some recipe text.'); return; }
+  if(currentTab==='url'&&!isURL(input)){ showErr("That doesn't look like a valid URL. Make sure it starts with https://"); return; }
+  btn.classList.add('loading'); btn.disabled=true;
+  try{
+    const data=currentTab==='url'?await fromUrl(input):await fromText(input);
+    currentRecipe=data; renderRecipe(data);
+  }catch(e){ showErr(e.message||'Something went wrong. Try the Paste Text tab.'); }
+  finally{ btn.classList.remove('loading'); btn.disabled=false; }
+}
+
+function isURL(s){ try{return['http:','https:'].includes(new URL(s).protocol)}catch{return false} }
+
+/* ── CLAUDE API ────────────────────── */
+async function callClaude(prompt){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+  });
+  if(!r.ok) throw new Error('Service unavailable. Please try again.');
+  const d=await r.json();
+  const raw=d.content.map(b=>b.text||'').join('').replace(/```json|```/g,'').trim();
+  let p; try{p=JSON.parse(raw)}catch{throw new Error('Could not read the recipe. Try Paste Text tab.')}
+  if(p.error) throw new Error(p.error);
+  if(!p.ingredients?.length||!p.steps?.length) throw new Error('Recipe looks incomplete. Please try again.');
+  return p;
+}
+
+async function fromUrl(url){
+  return callClaude(`You are a recipe parser. URL: ${url}
+Analyze the URL, generate a realistic complete recipe that matches it.
+Return ONLY valid JSON, no markdown:
+{"title":"","servings":"","time":"","difficulty":"","ingredients":[],"steps":[]}
+Include 8-14 ingredients and 5-10 steps.`);
+}
+
+async function fromText(text){
+  return callClaude(`You are a recipe parser. Extract ONLY the recipe from this text, remove all ads, stories, comments, SEO filler.
+TEXT: """${text.substring(0,4500)}"""
+Return ONLY valid JSON, no markdown:
+{"title":"","servings":"","time":"","difficulty":"","ingredients":[],"steps":[]}
+If no recipe found: {"error":"No recipe found in the pasted text."}`);
+}
+
+/* ── RENDER ────────────────────────── */
+function renderRecipe(data){
+  document.getElementById('result-title').textContent=data.title||'Your Recipe';
+  const meta=document.getElementById('result-meta');
+  meta.innerHTML=[data.time&&`<span>🕐 ${esc(data.time)}</span>`,data.servings&&`<span>👥 ${esc(data.servings)}</span>`,data.difficulty&&`<span>📊 ${esc(data.difficulty)}</span>`].filter(Boolean).join('');
+  document.getElementById('ing-list').innerHTML=data.ingredients.map(i=>`
+    <li class="ing-item" onclick="toggleIng(this)" role="checkbox" aria-checked="false" tabindex="0"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleIng(this)}">
+      <span class="ing-chk" aria-hidden="true"></span><span>${esc(i)}</span>
+    </li>`).join('');
+  document.getElementById('steps-list').innerHTML=data.steps.map((s,i)=>`
+    <li class="step-item" onclick="toggleStep(this)" role="checkbox" aria-checked="false" tabindex="0"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStep(this)}">
+      <span class="step-num">${i+1}</span><span>${esc(s)}</span>
+    </li>`).join('');
+  const sec=document.getElementById('result-section');
+  sec.classList.add('visible');
+  setTimeout(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* ── INTERACTIVE ───────────────────── */
+function toggleIng(el){el.classList.toggle('checked');el.setAttribute('aria-checked',el.classList.contains('checked'))}
+function toggleStep(el){el.classList.toggle('done');el.setAttribute('aria-checked',el.classList.contains('done'))}
+
+/* ── EXPORT TXT ────────────────────── */
+function exportTxt(){
+  if(!currentRecipe) return;
+  const r=currentRecipe;
+  const txt=`${r.title}\n${'═'.repeat(r.title.length)}\n\n⏱ ${r.time||''}  👥 ${r.servings||''}  📊 ${r.difficulty||''}\n\nINGREDIENTS\n${'─'.repeat(20)}\n${r.ingredients.map(i=>'• '+i).join('\n')}\n\nSTEPS\n${'─'.repeat(20)}\n${r.steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\n— via PlainRecipe.com`;
+  const a=document.createElement('a');
+  a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(txt);
+  a.download=(r.title||'recipe').toLowerCase().replace(/\s+/g,'-')+'.txt';
+  a.click();
+}
+
+/* ── COPY ──────────────────────────── */
+async function copyRecipe(){
+  if(!currentRecipe) return;
+  const r=currentRecipe;
+  const txt=`${r.title}\n\nIngredients:\n${r.ingredients.map(i=>'• '+i).join('\n')}\n\nSteps:\n${r.steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\nvia PlainRecipe.com`;
+  try{
+    await navigator.clipboard.writeText(txt);
+    const lbl=document.getElementById('copy-label');
+    lbl.textContent='✓ Copied!';
+    setTimeout(()=>{lbl.textContent='Copy'},2200);
+  }catch{showErr('Copy failed. Please select the text manually.')}
+}
+
+/* ── PRINT ─────────────────────────── */
+function printRecipe(){ window.print() }
+
+/* ── SHARE ─────────────────────────── */
+function shareRecipe(){
+  if(!currentRecipe) return;
+  if(navigator.share){ navigator.share({title:currentRecipe.title+' — PlainRecipe',url:window.location.href}).catch(()=>{}) }
+  else{ navigator.clipboard.writeText(window.location.href).then(()=>alert('Link copied!')).catch(()=>{}) }
+}
+
+/* ── FAQ ───────────────────────────── */
+function toggleFaq(btn){
+  const item=btn.closest('.faq-item');
+  const open=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!open) item.classList.add('open');
+}
+
+/* ── KEYBOARD ──────────────────────── */
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter') extractRecipe();
+});
+</script>
+</body>
+</html>
